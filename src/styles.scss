@@ -1,4 +1,6 @@
 @use './styles/mixins/media.mixin.scss' as *;
+@use './styles/variables.scss' as glob;
+
 @import url('https://fonts.googleapis.com/css2?family=Onest:wght@100..900&display=swap');
 
 :root {
@@ -33,28 +35,34 @@ body{
 }
 html, body { height: 100%; }
 
-.mat-mdc-snack-bar-container {
+.mat-mdc-snack-bar-action {
+  color: glob.$base---light-hover !important;
+  border: 2px groove glob.$base---light-hover !important;
+  border-radius: 6px !important;
+}
+.mdc-snackbar__label {
+  font-family: unset !important;
+}
+.mat-mdc-snackbar-surface {
+  color: unset !important;
+  background-color: unset !important;
+}
+.error-snackBar {
+  background-color: glob.$base---warning--accent !important;
+  color: glob.$base---light !important;
   white-space: pre-wrap;
+  max-width: 96vw !important;
+  font-family: Onest !important;
+  border-radius: glob.$corner-radius--m !important;
+}
+.success-snackBar {
+  background-color:  glob.$base---primary !important;
+  color: glob.$base---light !important;
+  white-space: pre-wrap;
+  max-width: 96vw !important;
+  font-family: Onest !important;
+  border-radius: glob.$corner-radius--m !important;
 
-  &.success-snackBar {
-    --mat-snackbar-container-color: #2196f3;
-    --mat-snackbar-supporting-text-color: #030303;
-        max-width: 96vw !important;
-         font-family:'Poppins' !important;
-  font-style: normal !important;
-
-  }
-  .mat-mdc-button.mat-mdc-snack-bar-action:not(:disabled) {
-    --mat-snack-bar-button-color:#fff;
-  }
-  &.error-snackBar {
-    --mat-snackbar-container-color: var(--color-text-error);
-    --mat-snackbar-supporting-text-color: #030303;
-    max-width: 96vw !important;
-  }
-  .mat-mdc-button.mat-mdc-snack-bar-action:not(:disabled) {
-    --mat-snack-bar-button-color:#fff;
-  }
 }
 
 .common-action-button {
