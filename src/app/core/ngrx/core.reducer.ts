@@ -1,10 +1,11 @@
 import { createFeature, createReducer, on } from "@ngrx/store";
-import { ICustomLoginError, IJWTInfo } from "../../features/auth/models/auth.model";
 import { coreActions } from "./core.actions";
+import { IJWTPayload } from "@core/models/user.models";
+import { IServerError } from "@core/models/errors-model";
 export interface ICoreState {
-  userData:IJWTInfo | null,
+  userData:IJWTPayload | null,
   isLoading:boolean,
-  error:ICustomLoginError|Error|null
+  error:IServerError|null
 }
 const initialState:ICoreState = {
   userData: null,

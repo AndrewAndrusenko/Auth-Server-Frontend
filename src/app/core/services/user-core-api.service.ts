@@ -3,8 +3,9 @@ import { MongoServerError, UpdateResult} from 'mongodb'
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { ConfigService } from '../services/config.service';
-import { IUser } from '../models/user.models';
-import { ICustomLoginError, IJWTInfoToken, ILogOut } from '../../features/auth/models/auth.model';
+import { IAuthData, IUser } from '../models/user.models';
+import { ILogOut } from '../../features/auth/models/auth.model';
+import { IServerError } from '@core/models/errors-model';
 @Injectable({
   providedIn: 'root'
 })
@@ -12,8 +13,8 @@ export class UserCoreAPIService {
   private configService = inject(ConfigService)
   private http = inject(HttpClient);
 
-  loginUser (user:IUser):Observable<ICustomLoginError|IJWTInfoToken|Error> {
-    return this.http.post<ICustomLoginError|IJWTInfoToken>(this.configService.config?.REST_ENDPOINT+'users/login',user)
+  loginUser (user:IUser):Observable<IAuthData|IServerError> {
+    return this.http.post<IAuthData|IServerError>(this.configService.config?.REST_ENDPOINT+'users/login',user)
   }
 
   logOutUser (user:IUser):Observable<ILogOut> {

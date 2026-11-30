@@ -1,12 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { map, Observable } from 'rxjs';
-import { IJWTInfoToken } from '../../auth/models/auth.model';
 import { ITokenDeleted, TRefreshTokenTable } from '../models/admin-models';
 import { DeleteResult, MongoServerError, UpdateResult } from 'mongodb';
 import { ConfigService } from '../../../core/services/config.service';
 import { UserCoreAPIService } from '@core/services/user-core-api.service';
-import { IUser } from '@core/models/user.models';
+import { IAuthData, IUser } from '@core/models/user.models';
 export type TTablesNames = 'tokenData'|'userData'
 @Injectable({
   providedIn: 'root'
@@ -31,7 +30,7 @@ export class AdminDataService {
     return this.http.post<DeleteResult>(this.configService.config?.REST_ENDPOINT+'admin/user-del',{userId:userId})
   }
   getAdminPage():Observable<TRefreshTokenTable[]> {
-    return this.http.get<{userId:string,data:IJWTInfoToken}[]>(this.configService.config?.REST_ENDPOINT+'admin/getAllTokens').pipe(
+    return this.http.get<{userId:string,data:IAuthData}[]>(this.configService.config?.REST_ENDPOINT+'admin/getAllTokens').pipe(
       map(data=>data.map(el=>{return {...el, ...el.data.jwtInfo, ...el.data,refreshToken:el.data.refreshToken.split('.')[2], action:0} }))
     )
   }

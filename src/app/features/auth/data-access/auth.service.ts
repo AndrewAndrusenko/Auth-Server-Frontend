@@ -1,9 +1,9 @@
 import { inject, Injectable } from '@angular/core';
 import { catchError, Observable, of, scan, switchMap, takeWhile, throwError, timer } from 'rxjs';
-import { ICustomLoginError, ISignUpResult, SentMessageInfo, TMailTypes } from '../models/auth.model';
+import { ISignUpResult, SentMessageInfo, TMailTypes } from '../models/auth.model';
 import { InsertOneResult, ObjectId } from 'mongodb';
 import { StorageService, StorageType } from '../../../core/services/storage.service';
-import { IErrorUI } from '../../../core/models/errors-model';
+import { IErrorUI, IServerError } from '../../../core/models/errors-model';
 import { ConfigService } from '../../../core/services/config.service';
 import { AuthApiService } from './auth-api.service';
 import { IUser } from '@core/models/user.models';
@@ -34,7 +34,7 @@ export class AuthService {
     )
   }
 
-  prepareAndSendEmail(id:ObjectId, token:string,email:string, route:string, typeMsg:TMailTypes):Observable<SentMessageInfo|ICustomLoginError>{
+  prepareAndSendEmail(id:ObjectId, token:string,email:string, route:string, typeMsg:TMailTypes):Observable<SentMessageInfo|IServerError>{
     let confirmLink =`${window.location.href}/${route}${id}/${token}`
     return this.authApiService.sendEmailConfirmation(email,confirmLink,typeMsg).pipe(
       catchError(err =>{
@@ -44,12 +44,12 @@ export class AuthService {
       }))
   }
 
-  reSendEmailConfirmation(data:IUser):Observable<SentMessageInfo|ICustomLoginError> {
+  reSendEmailConfirmation(data:IUser):Observable<SentMessageInfo|IServerError> {
     return this.userCoreAPIService.updateUser(data)
       .pipe(switchMap(()=>this.prepareAndSendEmail(data._id,data.token as string,data.email,'confirm-email/','emailConfirmationMail')))
   }
 
-  resetPasswordEmail(email:string):Observable<SentMessageInfo|ICustomLoginError> {
+  resetPasswordEmail(email:string):Observable<SentMessageInfo|IServerError> {
     return this.authApiService.setResetPasswordToken(email,crypto.randomUUID()).pipe(
       switchMap((user)=>this.prepareAndSendEmail(user._id, user.passwordToken, user.email,'','PasswordRestMail').pipe(switchMap(()=>of(user)))),
       switchMap(()=> this.appStorage.setStorageData('',{code:'emailSent', data: Number(new Date())})),

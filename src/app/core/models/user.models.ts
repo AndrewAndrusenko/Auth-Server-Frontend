@@ -11,3 +11,14 @@ export interface IUser {
   regDate:string,
   role:TAcRole
 }
+export interface IJWTPayload {
+  role:TAcRole,
+  userId:string,
+  _id:string
+}
+export interface IAuthData {
+  aceessToken:string,
+  refreshToken:string,
+  jwtInfo:IJWTPayload
+  timeSaved?:string
+}

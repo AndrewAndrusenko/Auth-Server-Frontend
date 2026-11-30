@@ -6,8 +6,8 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule} from '@angular/material/menu'
 import { Store } from '@ngrx/store';
 import { coreFeature } from '@core/ngrx/core.reducer';
-import { IJWTInfo } from '../../features/auth/models/auth.model';
 import { coreActions } from '@core/ngrx/core.actions';
+import { IJWTPayload } from '@core/models/user.models';
 @Component({
     selector: 'app-layout',
     imports: [RouterOutlet, RouterLink, MatIconModule, CommonModule, MatButtonModule, MatMenuModule],
@@ -17,7 +17,7 @@ import { coreActions } from '@core/ngrx/core.actions';
 export class LayoutComponent {
   private store = inject(Store)
   public myVer = VERSION.full;
-  public userData : Signal<IJWTInfo|null> = this.store.selectSignal(coreFeature.selectUserData);
+  public userData : Signal<IJWTPayload|null> = this.store.selectSignal(coreFeature.selectUserData);
   ngOnInit(): void {
     this.store.dispatch(coreActions.storageGetUserData())    
   }

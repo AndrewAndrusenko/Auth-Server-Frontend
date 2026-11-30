@@ -1,6 +1,6 @@
-import { IJWTInfo, IJWTInfoToken } from "../../auth/models/auth.model";
+import { IAuthData, IJWTPayload } from "@core/models/user.models"
 
-export type TRefreshTokenTable = IJWTInfo & Pick<IJWTInfoToken,'refreshToken'> 
+export type TRefreshTokenTable = IJWTPayload & Pick<IAuthData,'refreshToken'> 
 export interface ITokenDeleted {
   userId:string,
   deleted:number

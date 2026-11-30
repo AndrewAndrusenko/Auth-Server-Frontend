@@ -1,8 +1,8 @@
 import { HttpClient } from '@angular/common/http';
-import { InsertOneResult, MongoServerError, UpdateResult} from 'mongodb'
+import { InsertOneResult, MongoServerError} from 'mongodb'
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { IConfirmMail, ICustomLoginError,  IJWTInfoToken, ILogOut, SentMessageInfo, TMailTypes } from '../models/auth.model';
+import { IConfirmMail, SentMessageInfo, TMailTypes } from '../models/auth.model';
 import { ConfigService } from '../../../core/services/config.service';
 import { IUser } from '@core/models/user.models';
 @Injectable({

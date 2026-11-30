@@ -3,9 +3,8 @@ import { coreActions } from "./core.actions";
 import { catchError, EMPTY, exhaustMap, ignoreElements, map, merge, mergeMap, of, switchMap, tap } from "rxjs";
 import { inject } from "@angular/core";
 import { StorageService, StorageType } from "@core/services/storage.service";
-import { IJWTInfo, IJWTInfoToken } from "../../features/auth/models/auth.model";
 import { Router } from "@angular/router";
-import { IUser } from "@core/models/user.models";
+import { IAuthData, IJWTPayload, IUser } from "@core/models/user.models";
 import { UserCoreAPIService } from "@core/services/user-core-api.service";
 
 export const storageGetUserDataEffect = createEffect(
@@ -14,7 +13,7 @@ export const storageGetUserDataEffect = createEffect(
       ofType(coreActions.storageGetUserData),
       switchMap(() => appStorage.getStorageData('jwtInfo')),
       map(val => {
-         const userData = (val as {code:string, data:IJWTInfo})?.data;
+         const userData = (val as {code:string, data:IJWTPayload})?.data;
          return userData? coreActions.storageGetUserDataSuccess(userData) : coreActions.storageGetUserDataFailure()
       })
     ),
@@ -26,7 +25,7 @@ export const loginEffect = createEffect(
     actions$.pipe(
       ofType(coreActions.login),
       exhaustMap((user:IUser) => userAPIServie.loginUser(user).pipe(
-        map(userData => coreActions.loginSuccess((userData as IJWTInfoToken).jwtInfo)),
+        map(userData => coreActions.loginSuccess((userData as IAuthData).jwtInfo)),
         catchError(error => of(coreActions.loginFailure(error)))
       )),
     ),
