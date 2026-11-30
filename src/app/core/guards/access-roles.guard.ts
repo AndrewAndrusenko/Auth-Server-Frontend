@@ -1,12 +1,13 @@
 import { CanActivateFn, Router } from "@angular/router"
 import { inject } from "@angular/core"
 import { SnacksService } from "@shared/snacks.service"
-import { catchError, of, switchMap } from "rxjs"
+import { catchError, map, of, switchMap } from "rxjs"
 import { TAcRole } from "@core/models/user.models"
 import { Store } from "@ngrx/store"
 import { coreFeature } from "@core/ngrx/core.reducer"
 
 export const roleGuard = (role:TAcRole[]):CanActivateFn => {
+  
     return () => {
         const userData = inject(Store).selectSignal(coreFeature.selectUserData)
         const router = inject(Router)
@@ -14,9 +15,13 @@ export const roleGuard = (role:TAcRole[]):CanActivateFn => {
         if (userData() && role.includes(userData()!.role)) {
             return true
         } else {
-            return snackService.openSnackObserve('You do not have the required access role','Okay','error-snackBar')
+          const message =  userData()?.role? 'You do not have the required access role' : 'You are not authenticated'
+          const route =  userData()?.role? '/' : '/register'
+          console.log('message',message )
+            return snackService.openSnackObserve(message,'Okay','error-snackBar')
             .pipe(
-                switchMap(()=>(router.navigate(['/register']))),
+                switchMap(res =>router.navigate([route])),
+                map(() => false),
                 catchError(() => of(false)) 
             )
         }

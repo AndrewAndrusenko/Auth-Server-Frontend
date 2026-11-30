@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, ElementRef, inject, signal, viewChild } from "@angular/core";
+import { ChangeDetectorRef, Component, effect, ElementRef, inject, signal, viewChild } from "@angular/core";
 
 import { AsyncValidatorFn, FormBuilder, FormGroup, FormGroupDirective, ValidatorFn, Validators } from "@angular/forms";
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
@@ -8,7 +8,7 @@ import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
 import { MatSelectModule} from '@angular/material/select'
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
-import { ICustomLoginError, ISignUpResult } from "../../models/auth.model";
+import { ISignUpResult } from "../../models/auth.model";
 import { catchError, EMPTY, filter, Subscription } from "rxjs";
 import { AuthValidatorService } from "../../data-access/auth-validator.service";
 import { MatProgressBarModule} from '@angular/material/progress-bar';
@@ -18,6 +18,9 @@ import { PASSWORD_REQUIREMENTS } from "../../models/password-requirements";
 import { IUser } from "@core/models/user.models";
 import { AuthService } from "../../data-access/auth.service";
 import { UserCoreService } from "@core/services/user-core.service";
+import { Store } from "@ngrx/store";
+import { coreActions } from "@core/ngrx/core.actions";
+import { coreFeature } from "@core/ngrx/core.reducer";
 type processType ='Logging'|'Signing up'|'Resending email'|null
 @Component ( {
     selector: 'rt-register',
@@ -27,6 +30,7 @@ type processType ='Logging'|'Signing up'|'Resending email'|null
     providers: [FormGroupDirective]
 })
 export class RegisterComponent {
+  private store = inject(Store)
   private fb = inject(FormBuilder) 
   private router = inject(Router)
   private route = inject(ActivatedRoute)
@@ -35,6 +39,8 @@ export class RegisterComponent {
   private authValidatorService = inject(AuthValidatorService)
   private snacksService = inject(SnacksService)
   private changeDetector = inject(ChangeDetectorRef)
+
+  public isLoading = this.store.selectSignal(coreFeature.selectIsLoading)
   passwordHTML = viewChild<ElementRef>('passwordHTML')
   emailHTML= viewChild<ElementRef>('emailHTML')
   emailHTMLResend= viewChild<ElementRef>('emailHTMLResend')
@@ -66,6 +72,9 @@ export class RegisterComponent {
       PASSWORD_REQUIREMENTS.PASSWORD_SETTINGS.MINLENGTH,
       PASSWORD_REQUIREMENTS.PASSWORD_SETTINGS.REQUIREMENTS
     )
+    effect(() => {
+      this.isLoading()? this.registerForm.disable() : this.registerForm.enable()
+    });
   }
   ngOnInit(): void {
     this.route.snapshot.params?.['logout']? 
@@ -127,28 +136,8 @@ export class RegisterComponent {
       this.formInvalid.set(true)
       return
     }
-    this.startProcess('Logging');
-    this.subscriptions.add(
-      this.userCoreService.loginUser(this.registerForm.value)
-      .pipe(catchError(e=>{
-        this.stopProcess();
-        console.log('loging err',e )
-        this.signUpResult = {type:'error', msg:'Unable to login',userSigned:undefined} 
-        return EMPTY
-      }))
-      .subscribe(res=>{
-        this.stopProcess();
-        res = res as ICustomLoginError 
-        if (res?.errorResponse) {
-          this.signUpResult = {type:'error', msg: res.errorResponse.message,userSigned:undefined} 
-          res.errorResponse.name==='email'? this.prepareResendEmailForm(res.errorResponse.stack as string): this.emailErrUserData = null;
-        } else {
-          this.signUpResult = {type:'success', msg: 'Ok'} 
-          this.snacksService.openSnack('You have been logged in','Okay','success-snackBar');
-          this.router.navigate(['apps'])
-        }
-      })
-    )
+    this.processState = 'Logging';
+    this.store.dispatch(coreActions.login(this.registerForm.value))
   }
   prepareResendEmailForm(errMsg:string) {
     this.emailErrUserData = JSON.parse(errMsg)

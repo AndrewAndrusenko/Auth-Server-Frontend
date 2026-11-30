@@ -18,16 +18,7 @@ export class UserCoreService {
   public setUserData(newUserData:IJWTInfo) {
     this.userDataSubject.next(newUserData)
   }
-  
-  public loginUser (user:IUser):Observable<ICustomLoginError|IJWTInfoToken|Error> {
-    return this.userCoreAPIService.loginUser (user).pipe(
-      tap(jwtInfoToken=>(jwtInfoToken as IJWTInfoToken)?.jwtInfo? this.userDataSubject.next((jwtInfoToken as IJWTInfoToken)?.jwtInfo):null),
-      switchMap(data => (data as IJWTInfoToken)?.jwtInfo? 
-      this.appStorage.setStorageData('jwtInfo',{code:'jwtInfo', data:((data as IJWTInfoToken)?.jwtInfo)}).pipe(map(()=> {return data as IJWTInfoToken}))
-      :of(data as IJWTInfoToken))
-    )
-  }
-  logOutUser (user?:IUser):Observable<ILogOut> {
+    logOutUser (user?:IUser):Observable<ILogOut> {
     return of(user).pipe(
       switchMap(user=>user? of(user):this.appStorage.getStorageData('jwtInfo').pipe(map(res=>(res as {data:IUser})?.data||null))),
       filter(user=>user!=null),

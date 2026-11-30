@@ -10,6 +10,7 @@ export const appRoutes: Routes = [
   {
     path:'',
     component:LayoutComponent,
+    canActivate:[roleGuard(['user','admin'])],
     children: [
       {
         canActivate:[roleGuard(['user','admin'])],

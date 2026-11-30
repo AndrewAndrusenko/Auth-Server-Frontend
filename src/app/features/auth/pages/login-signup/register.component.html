@@ -16,7 +16,7 @@
       >{{ formProcess === "logIn" ? "Sign Up" : "Log In" }}
     </a>
   </div>
-  @if (processState) {
+  @if (isLoading()) {
     <div class="registerForm__process-state">
       <label>{{ processState }}</label>
       <mat-progress-bar mode="query"></mat-progress-bar>

@@ -207,6 +207,15 @@ refactor(app initializer): app initializer refactored to combine loading runtime
 refactor(app config): app config implemented ngrx and indexDB migrated to functional api
 
 refactor(layout): userData state mngt migrated to ngrx
+
+30/11/26
+refactor(login): migrated login feature to ngrx.
+  * add relevant action, effects and reducer
+  * remove from userCoreService login method since it was replaced by login effect
+  * login success effect updated indexDB storage wiht user data
+  * register component template migrated to reading ngrx prop isLoading to track form state
+fix(routes guards): fix routing and info message taking into account if the user logged in or not
+
 TODO:
 Enforce Encapsulation Pattern for core service. first of all for jwt service 
 fix role guard and verify it against Vertical Slices structure 

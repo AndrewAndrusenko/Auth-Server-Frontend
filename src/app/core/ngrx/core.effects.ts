@@ -1,40 +1,51 @@
 import { Actions, createEffect, ofType } from "@ngrx/effects";
 import { coreActions } from "./core.actions";
-import { map, switchMap, tap } from "rxjs";
+import { catchError, EMPTY, exhaustMap, ignoreElements, map, merge, mergeMap, of, switchMap, tap } from "rxjs";
 import { inject } from "@angular/core";
 import { StorageService, StorageType } from "@core/services/storage.service";
-import { IJWTInfo } from "../../features/auth/models/auth.model";
+import { IJWTInfo, IJWTInfoToken } from "../../features/auth/models/auth.model";
 import { Router } from "@angular/router";
+import { IUser } from "@core/models/user.models";
+import { UserCoreAPIService } from "@core/services/user-core-api.service";
 
 export const storageGetUserDataEffect = createEffect(
   (actions$ = inject(Actions), appStorage = inject(StorageService).storage(StorageType.IndexDB)) => 
     actions$.pipe(
       ofType(coreActions.storageGetUserData),
-      tap(()=>console.log('storageGetUserData', )),
-
       switchMap(() => appStorage.getStorageData('jwtInfo')),
       map(val => {
          const userData = (val as {code:string, data:IJWTInfo})?.data;
-         console.log('userData',userData )
          return userData? coreActions.storageGetUserDataSuccess(userData) : coreActions.storageGetUserDataFailure()
       })
     ),
     {functional:true} 
 )
-export const storageGetUserDataEffectSuccess = createEffect(
-  (actions$ = inject(Actions), router = inject(Router)) => 
+
+export const loginEffect = createEffect(
+  (actions$ = inject(Actions), userAPIServie = inject(UserCoreAPIService)) => 
     actions$.pipe(
-      ofType(coreActions.storageGetUserDataSuccess),
-      tap(()=>console.log('success', )),
-      tap(() => router.navigate(['apps']))
+      ofType(coreActions.login),
+      exhaustMap((user:IUser) => userAPIServie.loginUser(user).pipe(
+        map(userData => coreActions.loginSuccess((userData as IJWTInfoToken).jwtInfo)),
+        catchError(error => of(coreActions.loginFailure(error)))
+      )),
     ),
-    {functional:true, dispatch: false}
+    {functional:true}
 )
-export const storageGetUserDataEffectFailure = createEffect(
-  (actions$ = inject(Actions), router = inject(Router)) => 
+export const loginSuccessEffect = createEffect(
+  (actions$ = inject(Actions), router = inject(Router), appStorage = inject(StorageService).storage(StorageType.IndexDB)) =>
     actions$.pipe(
-      ofType(coreActions.storageGetUserDataSuccess),
-      tap(() => router.navigate(['register']))
+      ofType(coreActions.loginSuccess),
+      mergeMap(userData =>
+        merge(
+          of(userData),
+          appStorage.setStorageData('jwtInfo',{code:'jwtInfo',data:userData}).pipe(
+            ignoreElements(),
+            catchError(() => EMPTY)
+          )
+        )
+      ),
+      tap(userData => router.navigate(['apps']))
     ),
-    {functional:true, dispatch: false}
+    {functional:true, dispatch:false}
 )
