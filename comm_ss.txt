@@ -216,6 +216,13 @@ refactor(login): migrated login feature to ngrx.
   * register component template migrated to reading ngrx prop isLoading to track form state
 fix(routes guards): fix routing and info message taking into account if the user logged in or not
 
+styles(snack): fix snacks styles
+
+refactor(errors handling): centralizing error handling based on backend refactored approach
+  * backend is responsible to provide front with full error info
+  * error directories are being synced between back and front 
+  * full error handle logic and ui notifications are being transferred to error handler interceptor
+
 TODO:
 Enforce Encapsulation Pattern for core service. first of all for jwt service 
 fix role guard and verify it against Vertical Slices structure 

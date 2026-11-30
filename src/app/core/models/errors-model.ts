@@ -1,5 +1,15 @@
 import { TButtonName } from "../../shared/shared-models";
 type TAPIServices = 'MongoService'|'MailService'|'PasswordService'
+export interface IServerError {
+  errorResponse:{
+      name:string,
+      message:string,
+      path:string,
+      timestamp: string,
+      appstack?:string,
+      stack?:string
+  }
+}
 export interface IErrorUI extends Error {
   msg:string
   ml:TAPIServices
@@ -13,13 +23,35 @@ export interface IErrorHandler {
   route?:string,
   buttonName?:TButtonName
 };
-export type Error_Code = 'AUTHENTICATION_FAILED'|'ACCESS_FORBIDEN'|'INTERNAL_ERROR'|'SERVICE_UNAVAILABLE'|'JWT_EXPIRED'|'CLOSE_USER_CONNECTION'
+export type Error_Code = 
+  'INCORRECT_USER'|
+  'INCORRECT_PASSWORD'|
+  'AUTHENTICATION_FAILED'|
+  'ACCESS_FORBIDEN'|
+  'INTERNAL_ERROR'|
+  'SERVICE_UNAVAILABLE'|
+  'JWT_EXPIRED'|
+  'CLOSE_USER_CONNECTION'
 export const SERVER_ERRORS = new Map <Error_Code, IErrorHandler> ([
   ['SERVICE_UNAVAILABLE', {
     code:0,
     message:'Service is unavailable',
     retryConnection:true,
     route:'',
+    redirect:false,
+    buttonName:'Okay'
+  }],
+  ['INCORRECT_PASSWORD', {
+    code:401,
+    message:'Error: Incorrect password',
+    retryConnection:false,
+    redirect:false,
+    buttonName:'Okay'
+  }],
+  ['INCORRECT_USER', {
+    code:401,
+    message:'Error: Incorrect user name',
+    retryConnection:false,
     redirect:false,
     buttonName:'Okay'
   }],
