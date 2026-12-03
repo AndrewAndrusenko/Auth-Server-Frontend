@@ -1,0 +1,29 @@
+  <form
+    class="registerForm"
+    [formGroup]="resendForm"
+  >
+    <mat-form-field class="registerForm_field">
+      <mat-label>Email</mat-label>
+      <input
+        matInput
+        formControlName="email"
+      />
+      @if (email?.errors?.["required"]) {
+        <mat-error> The field is required </mat-error>
+      }
+      @if (email?.errors?.["email"]) {
+        <mat-error> Incorrect email </mat-error>
+      }
+      @if (email?.errors?.["emailTaken"]) {
+        <mat-error> This email is being used </mat-error>
+      }
+    </mat-form-field>
+    <button
+      mat-raised-button
+      class="common-action-button"
+      [disabled]="resendForm.invalid || isLoading()"
+      (click)="resendEmail()"
+    >
+      Resend confirmation
+    </button>
+  </form>

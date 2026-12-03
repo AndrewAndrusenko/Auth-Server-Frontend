@@ -1,0 +1,35 @@
+@use '../../../../../styles/mixins/media.mixin.scss' as *;
+@use '../../../../../styles/mixins/mat-fields.scss' as formsmixins;
+@use '../../../../../styles/variables.scss' as vars;
+@include formsmixins.ng-deep-form-field-styles;
+.registerForm {
+  margin-top: 1vh;
+  display: grid;
+  align-items: center;
+  justify-content: center;
+ // margin-left: 2vw;
+  gap: 3vh;
+  width: 100%;
+
+  @include mobile {
+    margin-left: 12px;
+    margin-right: 12px;
+    margin-top: 2vh;
+    width: auto;
+  }
+  .registerForm_field {
+    font-size: vars.$heading---m !important;
+    width: 350px !important ;
+    height: 88px !important;
+    @include mobile {
+      width: 92vw !important;
+    }
+  }
+  &__button {
+    width: 350px ;
+    @include mobile {
+      width: 92vw !important;
+    }
+  }
+  
+}

@@ -150,10 +150,10 @@
   >
     {{ formProcess === "logIn" ? "Log In" : "Sign Up" }}
   </button>
-  @if (formProcess === "logIn") {
-    <span>Registred user for demo or you can register by yourself</span>
+  @if (formProcess === "logIn" && loginError()?.errorResponse?.name == undefined) {
+    <span style="max-width: 350px;">User for demo or you can register by yourself</span>
     <div class="log-hint">
-      <span>login: {{ "testUser" }} </span>
+      <span>login: {{ "testUser" }}</span>
       <span>password: testPassword1$ </span>
     </div>
   }
@@ -186,40 +186,6 @@
     }
   </section>
 }
-@if (emailErrUserData) {
-  <section class="resendEmail">
-    <form
-      class="resendEmail registerForm"
-      [formGroup]="registerForm"
-      #myForm="ngForm"
-    >
-      <mat-form-field class="registerForm_field">
-        <mat-label>Email</mat-label>
-        <input
-          #emailHTMLResend
-          (keyup.enter)="goToResendButton()"
-          matInput
-          formControlName="email"
-        />
-        @if (email?.errors?.["required"]) {
-          <mat-error> The field is required </mat-error>
-        }
-        @if (email?.errors?.["email"]) {
-          <mat-error> Incorrect email </mat-error>
-        }
-        @if (email?.errors?.["emailTaken"]) {
-          <mat-error> This email is being used </mat-error>
-        }
-      </mat-form-field>
-      <button
-        mat-raised-button
-        #buttonResend
-        class="common-action-button"
-        [disabled]="email?.invalid || registerForm.disabled"
-        (click)="resendEmail()"
-      >
-        Resend confirmation
-      </button>
-    </form>
-  </section>
+@if (loginError()?.errorResponse?.name === 'EMAIL_NOT_CONFIRMED' && loginError()?.errorResponse?.appstack?._id) {
+  <app-email-resend [userId]="loginError()!.errorResponse.appstack._id"></app-email-resend>
 }
