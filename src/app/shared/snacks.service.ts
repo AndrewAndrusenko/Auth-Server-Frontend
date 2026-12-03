@@ -5,10 +5,9 @@ import {
   MatSnackBarVerticalPosition,
   TextOnlySnackBar,
 } from '@angular/material/snack-bar';
-import { Observable } from 'rxjs';
+import { catchError, EMPTY, map, merge, Observable } from 'rxjs';
 import { TButtonName, TPanelClass } from './shared-models';
 import { ConfigService } from '../core/services/config.service';
-
 @Injectable({
   providedIn: 'root',
 })
@@ -26,7 +25,7 @@ export class SnacksService {
       panelClass: [panelClass],
       horizontalPosition: 'center',
       verticalPosition: verticalPosition,
-      duration: panelClass === 'success-snackBar' ? duration : 60000,
+      duration: panelClass === 'success-snackBar' ? duration : 10000,
     });
   }
   openSnackObserve(
@@ -35,13 +34,23 @@ export class SnacksService {
     panelClass: TPanelClass,
     verticalPosition: MatSnackBarVerticalPosition = 'top',
     duration = this.configService.config?.SUCCESS_TIME_OUT,
-  ): Observable<void> {
-    return this.openSnack(
+  ): Observable<string> {
+    const snackBarRef = this.openSnack(
       message,
       buttonName,
       panelClass,
       verticalPosition,
       duration,
-    ).onAction();
+    )
+    return merge(
+      snackBarRef.onAction().pipe(map(()=>'action')),
+      snackBarRef.afterDismissed().pipe(map(()=>'dismissed'))
+    ).pipe(
+      catchError(err =>{
+        console.log('snack err',err )
+        return EMPTY
+
+      })
+    );
   }
 }
