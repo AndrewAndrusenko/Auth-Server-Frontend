@@ -13,8 +13,8 @@ export const coreActions = createActionGroup({
     'Login Success':props<IJWTPayload>(),
     'Login Failure':props<IServerError>(),
     
-    'Login Out':props<IUser>(),
-    'Login Out Success':props<Pick<IJWTPayload,'userId'>>(),
-    'Login Out Failure':props<IServerError>(),
+    'Logout':emptyProps(),
+    'Logout Success':emptyProps(),
+    'Logout Failure':props<IServerError>(),
   }
 })

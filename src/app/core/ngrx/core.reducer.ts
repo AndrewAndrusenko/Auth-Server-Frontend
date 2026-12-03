@@ -16,6 +16,7 @@ export const coreFeature = createFeature({
   name:'core',
   reducer:createReducer(
     initialState,
+
     //init from storage
     on(coreActions.storageGetUserData,(state) => ({
       ...state,
@@ -30,10 +31,12 @@ export const coreFeature = createFeature({
       ...state,
       isLoading:false,
     })),
+
     //login
     on(coreActions.login, state => ({
       ...state,
-      isLoading:true
+      isLoading:true,
+      error:null
     })),
     on(coreActions.loginSuccess, (state, userData)=> ({
       ...state,
@@ -41,6 +44,22 @@ export const coreFeature = createFeature({
       userData
     })),
     on(coreActions.loginFailure, (state, error)=> ({
+      ...state,
+      isLoading: false,
+      error
+    })),
+
+    //logout
+    on(coreActions.logout, state => ({
+      ...state,
+      isLoading:true,
+      error:null
+    })),
+    on(coreActions.logoutSuccess, (state)=> ({
+      ...state,
+      isLoading: false,
+    })),
+    on(coreActions.logoutFailure, (state, error)=> ({
       ...state,
       isLoading: false,
       error
