@@ -7,7 +7,7 @@
       class="common-action-button cs-menu"
       mat-raised-button
       routerLink="/apps"
-      [disabled]="userData()?.userId === 'logout'"
+      [disabled]="!userData()?.userId || isLoading()"
     >
       <mat-icon fontIcon="apps"></mat-icon>
       App list
@@ -16,7 +16,7 @@
       class="common-action-button cs-menu"
       mat-raised-button
       routerLink="/admin"
-      [disabled]="userData()?.role !== 'admin'"
+      [disabled]="userData()?.role !== 'admin' || isLoading()"
     >
       <mat-icon fontIcon="security"></mat-icon>
       Admin panel
@@ -31,6 +31,7 @@
         class="common-action-button"
         [matMenuTriggerFor]="menu"
         mat-raised-button
+        [disabled]="isLoading()"
       >
         <mat-icon fontIcon="perm_identity">close</mat-icon>
         <span class="header__logging_links_desktop">
@@ -54,13 +55,9 @@
       <span>Admin Panel</span>
     </button>
   }
-  <button mat-menu-item routerLink="/register/logout/:logout">
+  <button mat-menu-item (click)="logout()">
     <mat-icon>logout</mat-icon>
     <span>Log Out</span>
-  </button>
-  <button mat-menu-item routerLink="/register/logout/:logout">
-    <mat-icon>login</mat-icon>
-    <span>LogIn/SignUp</span>
   </button>
 </mat-menu>
 <router-outlet></router-outlet>

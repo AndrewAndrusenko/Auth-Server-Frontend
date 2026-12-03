@@ -17,8 +17,10 @@ import { IJWTPayload } from '@core/models/user.models';
 export class LayoutComponent {
   private store = inject(Store)
   public myVer = VERSION.full;
+  public isLoading : Signal<boolean> = this.store.selectSignal(coreFeature.selectIsLoading);
   public userData : Signal<IJWTPayload|null> = this.store.selectSignal(coreFeature.selectUserData);
-  ngOnInit(): void {
-    this.store.dispatch(coreActions.storageGetUserData())    
+
+  public logout() {
+    this.store.dispatch(coreActions.logout())
   }
 }
