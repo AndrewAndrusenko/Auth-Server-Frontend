@@ -29,18 +29,17 @@ export const httpErrorsHandlerInterceptor: HttpInterceptorFn = (
       .pipe(
         tap(() => errorOptions?.redirect? router.navigate([errorOptions?.route]) : null),
         tap(() => errorOptions?.redirect === false && errorOptions.route === 'back' ? location.back() : null),
-        switchMap(() => throwError(() => new Error(`Error ${code}) has been handled`))),
+        switchMap(() => throwError(() => error)),
       )
   };
   const handleErrorCode = (error: IServerError): Observable<never> => {
     const errorCode = error?.errorResponse?.name as Error_Code;
     const errorData =  SERVER_ERRORS.get(errorCode)
     if (errorData) {
-      return showError(errorCode)
+      return showError(errorCode, error)
     } else {
       console.log('intercept: unrecognized error code: ', error);
       snacksService.openSnack(
-        //`Module:${error.error.ml} | Code: ${errorsInfo.get(error.error.msg) || error?.error.msg}`,
         `Error: ${error?.errorResponse.message}`,
         'Okay',
         'error-snackBar',
