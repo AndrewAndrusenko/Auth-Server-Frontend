@@ -5,7 +5,6 @@ import { AdminDashboardComponent } from "./admin-dashboard.component";
 export const adminRouter: Route[] = [
     {
         path:'',
-        canActivate:[roleGuard(['admin'])],
         component:AdminDashboardComponent
     }
 ]

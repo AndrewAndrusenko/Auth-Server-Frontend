@@ -1,8 +1,4 @@
-import { TAcRole } from "@core/models/user.models"
-
 export type TResultType = 'success'|'error'|'null'
-
-
 export interface IErrorMongoIndexDup{
   "errorResponse": {
       "index": number,
@@ -23,5 +19,3 @@ export interface IConfirmMail {
   id:string,
   token:string
 }
-export type SentMessageInfo = any;
-export type TMailTypes ='PasswordRestMail'|'emailConfirmationMail'

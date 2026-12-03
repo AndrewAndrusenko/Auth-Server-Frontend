@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { map, Observable } from 'rxjs';
+import { catchError, map, Observable, throwError } from 'rxjs';
 import { ITokenDeleted, TRefreshTokenTable } from '../models/admin-models';
 import { DeleteResult, MongoServerError, UpdateResult } from 'mongodb';
 import { ConfigService } from '../../../core/services/config.service';
@@ -22,6 +22,7 @@ export class AdminDataService {
   }
   getAllUsersData():Observable<IUser[]> {
     return this.http.get<IUser[]>(this.configService.config?.REST_ENDPOINT+'admin/all')
+    .pipe(catchError(err => throwError(() => err)))
   }
   adminUpdateUser(data:IUser):Observable<UpdateResult | MongoServerError> {
     return this.userCoreAPIService.updateUser(data)
@@ -31,7 +32,12 @@ export class AdminDataService {
   }
   getAdminPage():Observable<TRefreshTokenTable[]> {
     return this.http.get<{userId:string,data:IAuthData}[]>(this.configService.config?.REST_ENDPOINT+'admin/getAllTokens').pipe(
-      map(data=>data.map(el=>{return {...el, ...el.data.jwtInfo, ...el.data,refreshToken:el.data.refreshToken.split('.')[2], action:0} }))
+      map(data=>
+        data.map(el=>{
+          return {...el, ...el.data.jwtInfo, ...el.data,refreshToken:el.data.refreshToken.split('.')[2], action:0} 
+        })
+      ),
+      catchError(err => throwError(() => err))
     )
   }
   deleteRefreshToken(data:TRefreshTokenTable):Observable<ITokenDeleted> {
