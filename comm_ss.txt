@@ -208,6 +208,11 @@ refactor(app config): app config implemented ngrx and indexDB migrated to functi
 
 refactor(layout): userData state mngt migrated to ngrx
 
+refactor(interfaces - auth data):
+  * interfaces have been correctly segregated between features and the core
+  * user related interfaces were renamed 
+  * interface references have been updated
+
 30/11/26
 refactor(login): migrated login feature to ngrx.
   * add relevant action, effects and reducer
@@ -222,6 +227,16 @@ refactor(errors handling): centralizing error handling based on backend refactor
   * backend is responsible to provide front with full error info
   * error directories are being synced between back and front 
   * full error handle logic and ui notifications are being transferred to error handler interceptor
+
+03/12/26
+fix(amdin data service): fixed error handling by adding catchError to the relevant methods
+refactor(user core service): removed since all logic moved to ngrx effects
+refactor(auth model): removed legacy interfaces and types
+refactor(admin routes): guard has been removed since the feature is guarded via top route
+
+refactor(router name and index key): refactored them to enums and named constants
+fix(user model): removed tokens from the user model. they are stored only on backend
+refactor(error-model): changed according to the backend refactoring
 
 TODO:
 Enforce Encapsulation Pattern for core service. first of all for jwt service 

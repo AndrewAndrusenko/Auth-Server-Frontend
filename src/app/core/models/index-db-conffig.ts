@@ -12,3 +12,6 @@ export const IndexDBConfig: DBConfig  = {
     ]
   }]
 };
+export enum KeysIndexDB {
+  userData ='jwtInfo'
+}

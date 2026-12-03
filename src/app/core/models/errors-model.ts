@@ -2,11 +2,11 @@ import { TButtonName } from "../../shared/shared-models";
 type TAPIServices = 'MongoService'|'MailService'|'PasswordService'
 export interface IServerError {
   errorResponse:{
-      name:string,
+      name:Error_Code,
       message:string,
       path:string,
       timestamp: string,
-      appstack?:string,
+      appstack?:any,
       stack?:string
   }
 }
@@ -26,6 +26,7 @@ export interface IErrorHandler {
 export type Error_Code = 
   'INCORRECT_USER'|
   'INCORRECT_PASSWORD'|
+  'EMAIL_NOT_CONFIRMED'|
   'AUTHENTICATION_FAILED'|
   'ACCESS_FORBIDEN'|
   'INTERNAL_ERROR'|
@@ -44,6 +45,13 @@ export const SERVER_ERRORS = new Map <Error_Code, IErrorHandler> ([
   ['INCORRECT_PASSWORD', {
     code:401,
     message:'Error: Incorrect password',
+    retryConnection:false,
+    redirect:false,
+    buttonName:'Okay'
+  }],
+  ['EMAIL_NOT_CONFIRMED', {
+    code:401,
+    message:'Error: Email address has not been confirmed',
     retryConnection:false,
     redirect:false,
     buttonName:'Okay'
