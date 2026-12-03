@@ -1,27 +1,24 @@
 import { inject, Injectable } from '@angular/core';
 import { catchError, Observable, of, scan, switchMap, takeWhile, throwError, timer } from 'rxjs';
-import { ISignUpResult, SentMessageInfo, TMailTypes } from '../models/auth.model';
-import { InsertOneResult, ObjectId } from 'mongodb';
+import { ISignUpResult } from '../models/auth.model';
 import { StorageService, StorageType } from '../../../core/services/storage.service';
 import { IErrorUI, IServerError } from '../../../core/models/errors-model';
 import { ConfigService } from '../../../core/services/config.service';
 import { AuthApiService } from './auth-api.service';
 import { IUser } from '@core/models/user.models';
-import { UserCoreAPIService } from '@core/services/user-core-api.service';
+import { InsertOneResult } from 'mongodb';
 @Injectable({
   providedIn: 'root'
 })
 export class AuthService {
   public timer$: Observable<number> = of(0);
   private authApiService = inject(AuthApiService);
-  private userCoreAPIService = inject(UserCoreAPIService);
   private appStorage = inject(StorageService).storage(StorageType.IndexDB);
 
   singUpUser(userData:IUser):Observable<ISignUpResult> {
     let result:ISignUpResult
-    let token=crypto.randomUUID()
-    return this.authApiService.setUser ({...userData,token:token}).pipe(
-      switchMap(res=>this.prepareAndSendEmail((res as InsertOneResult).insertedId,token,userData.email,'confirm-email/','emailConfirmationMail')),
+    const confirmLink =`${window.location.href}/confirm-email/`
+    return this.authApiService.setUser ({...userData, role:'user', link: confirmLink}).pipe(
       switchMap(()=>of(result = {
         type:'success', 
         msg:'User has been signed up.\n Email confimation letter has been sent.', 
@@ -34,25 +31,14 @@ export class AuthService {
     )
   }
 
-  prepareAndSendEmail(id:ObjectId, token:string,email:string, route:string, typeMsg:TMailTypes):Observable<SentMessageInfo|IServerError>{
-    let confirmLink =`${window.location.href}/${route}${id}/${token}`
-    return this.authApiService.sendEmailConfirmation(email,confirmLink,typeMsg).pipe(
-      catchError(err =>{
-        console.log('error',err);
-        err.cause = 'sendEmail'
-        return throwError(()=>err);
-      }))
+  reSendEmailConfirmation(data:Pick<IUser,'_id'|'email'>):Observable<InsertOneResult |IServerError> {
+    const confirmLink =`${window.location.href}/confirm-email/`
+    return this.authApiService.resendEmailConfirmation({...data, link:confirmLink})
   }
 
-  reSendEmailConfirmation(data:IUser):Observable<SentMessageInfo|IServerError> {
-    return this.userCoreAPIService.updateUser(data)
-      .pipe(switchMap(()=>this.prepareAndSendEmail(data._id,data.token as string,data.email,'confirm-email/','emailConfirmationMail')))
-  }
-
-  resetPasswordEmail(email:string):Observable<SentMessageInfo|IServerError> {
-    return this.authApiService.setResetPasswordToken(email,crypto.randomUUID()).pipe(
-      switchMap((user)=>this.prepareAndSendEmail(user._id, user.passwordToken, user.email,'','PasswordRestMail').pipe(switchMap(()=>of(user)))),
-      switchMap(()=> this.appStorage.setStorageData('',{code:'emailSent', data: Number(new Date())})),
+  fPreparePasswordReset(email:string):Observable<Partial<IUser>|IServerError> {
+    return this.authApiService.preparePasswordReset(email).pipe(
+      catchError(err => throwError(() => err))
     )
   }
 
