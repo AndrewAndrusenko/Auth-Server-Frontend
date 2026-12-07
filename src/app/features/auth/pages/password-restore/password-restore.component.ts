@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  signal,
   viewChild,
 } from '@angular/core';
 import {
@@ -20,16 +21,18 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { catchError, EMPTY, filter, tap } from 'rxjs';
+import { ActivatedRoute,  RouterLink } from '@angular/router';
+import { filter, startWith, take, tap } from 'rxjs';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AuthValidatorService } from '../../data-access/auth-validator.service';
 import { AuthService } from '../../data-access/auth.service';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { SnacksService } from '../../../../shared/snacks.service';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { ConfigService } from '../../../../core/services/config.service';
 import { PASSWORD_REQUIREMENTS } from '../../models/password-requirements';
+import { Store } from '@ngrx/store';
+import { passwordResetFeature } from '../../ngrx/auth.reducer';
+import { authActions } from '../../ngrx/auth.actions';
 @Component({
   selector: 'app-password-restore',
   imports: [
@@ -47,14 +50,21 @@ import { PASSWORD_REQUIREMENTS } from '../../models/password-requirements';
   styleUrl: './password-restore.component.scss',
 })
 export class PasswordRestoreComponent {
+  private store = inject(Store);
+  private fb = inject(FormBuilder);
+  private route = inject(ActivatedRoute);
+  private authValidatorService = inject(AuthValidatorService);
+  public authService = inject(AuthService);
+  private snacksService = inject(SnacksService);
+  private destroyRef = inject(DestroyRef);
+ ;
  
+  public formProcess = signal<'SendEmail' | 'ResetPassword'>('SendEmail');
+  public isLoading = this.store.selectSignal(passwordResetFeature.selectIsLoading);
   private submitButtonHTML = viewChild<ElementRef>('submitButtonHTML');
   private submitNewPasswordHTML = viewChild<ElementRef>('submitButtonSaveNewPasswordHTML');
-  public passwordConfirmHTML = viewChild<ElementRef>('passwordConfirmHTML');
   public emailForRestore: FormGroup;
-  public processState: 'Sending reseting email' | 'Saving new password' | null =  null;
-  private msgSentEmail = 'Email has been sent to reset your password.\n Please create a new password by using a link in the message sent to you';
-  public formProcess: 'SendEmail' | 'ResetPassword' = 'SendEmail';
+
   public hide: boolean = false;
   private userDataPasswordReset: { id: string; token: string } = {
     id: '',
@@ -62,14 +72,6 @@ export class PasswordRestoreComponent {
   };
   private passwordCreateValidators: ValidatorFn[];
   private passwordConfirmValidators: ValidatorFn[];
-  private RESET_PASSWORD_TIMEOUT =  inject(ConfigService).config?.RESET_PASSWORD_TIMEOUT || 10;
-  private fb = inject(FormBuilder);
-  private authValidatorService = inject(AuthValidatorService);
-  public authService = inject(AuthService);
-  private snacksService = inject(SnacksService);
-  private route = inject(ActivatedRoute);
-  private router = inject(Router);
-  private destroyRef = inject(DestroyRef);
   constructor() {
     this.emailForRestore = this.fb.nonNullable.group({
       email: [
@@ -80,8 +82,8 @@ export class PasswordRestoreComponent {
           updateOn: 'blur',
         },
       ],
-      passwordCreateFC: ['', { validators: [], updateOn: 'blur' }],
-      passwordConfirm: ['', { validators: [], updateOn: 'blur' }],
+      passwordCreateFC: ['', { validators: [] }],
+      passwordConfirm: ['', { validators: []}],
     });
 
     this.passwordCreateValidators = [
@@ -110,9 +112,9 @@ export class PasswordRestoreComponent {
       )
       .subscribe(() =>
         setTimeout(() => {
-          this.formProcess === 'SendEmail'
-            ? this.submitButtonHTML()?.nativeElement.focus()
-            : this.submitNewPasswordHTML()?.nativeElement.focus();
+          this.formProcess() === 'SendEmail'
+            ? this.submitButtonHTML()?.nativeElement?.focus()
+            : this.submitNewPasswordHTML()?.nativeElement?.focus();
         }, 100),
       );
     this.formInit(); // Form initialization
@@ -120,14 +122,11 @@ export class PasswordRestoreComponent {
   // Form initialization based on route and parameters triggered this form
   // Form can be prepared for changing a password or is used for sending a reset email with a link
   formInit() {
-    const params = this.route.params as { id?: string; token?: string };
-    const queryParams = this.route.snapshot.queryParams;
-    const id = params['id'] || queryParams['id'];
-    const token = params['token'] || queryParams['token'];
-
+    const id = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParamMap.get('id') || '';
+    const token = this.route.snapshot.paramMap.get('token') || this.route.snapshot.queryParamMap.get('token') || '';
     if (id && token) {
-      this.formProcess = 'ResetPassword';
-      this.userDataPasswordReset = params as { id: string; token: string };
+      this.formProcess.set('ResetPassword');
+      this.userDataPasswordReset = { id: id, token: token };
       this.email?.clearAsyncValidators();
       this.email?.clearValidators();
       this.passwordCreate?.addValidators(this.passwordCreateValidators);
@@ -136,59 +135,28 @@ export class PasswordRestoreComponent {
       this.authService.checkTimer();
     }
   }
+  
   resetPasswordExecute() {
-    this.processState = 'Saving new password';
-    this.emailForRestore.disable();
-    this.authService
-      .resetPasswordExecute(
-        this.userDataPasswordReset?.id,
-        this.userDataPasswordReset?.token,
-        this.passwordCreate?.value,
+    this.emailForRestore.statusChanges.pipe(
+      startWith(this.emailForRestore.status),
+      filter(status => status !== 'PENDING'),
+      take(1),
+      tap(status => 
+        status === 'VALID'? 
+        this.store.dispatch(authActions.passwordResetExec({...this.userDataPasswordReset ,password:this.passwordCreate.value})) 
+        : null
       )
-      .pipe(
-        catchError(() => {
-          this.emailForRestore.enable();
-          this.processState = null;
-          return EMPTY;
-        }),
-      )
-      .subscribe((res) => {
-        this.snacksService.openSnack(
-          res
-            ? 'Password has been changed'
-            : 'Error. User or token has not been found',
-          'Okay',
-          res ? 'success-snackBar' : 'error-snackBar',
-        );
-        this.processState = null;
-        this.emailForRestore.enable();
-        res ? this.router.navigate(['register']) : null;
-      });
+    ).subscribe();
+
   }
   resetPasswordPrepare() {
     if (this.email?.invalid) return;
-    this.processState = 'Sending reseting email';
-    this.emailForRestore.disable();
-    this.authService
-      .resetPasswordEmail(this.email?.getRawValue())
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        catchError((err) => {
-          this.processState = null;
-          this.emailForRestore.enable();
-          return EMPTY;
-        }),
-      )
-      .subscribe((res) => {
-        this.processState = null;
-        this.emailForRestore.enable();
-        this.snacksService.openSnack(
-          this.msgSentEmail,
-          'Okay',
-          'success-snackBar',
-        );
-        this.authService.setTimerForResend(this.RESET_PASSWORD_TIMEOUT);
-      });
+    this.emailForRestore.statusChanges.pipe(
+      startWith(this.emailForRestore.status),
+      filter(status => status !== 'PENDING'),
+      take(1),
+      tap(status => status === 'VALID'? this.store.dispatch(authActions.passwordResetSend({email:this.email?.getRawValue()})) : null)
+    ).subscribe();
   }
   comparePasswordValidator(): ValidatorFn {
     // Validator to compare main password and confirmation of it

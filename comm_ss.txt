@@ -238,6 +238,41 @@ refactor(router name and index key): refactored them to enums and named constant
 fix(user model): removed tokens from the user model. they are stored only on backend
 refactor(error-model): changed according to the backend refactoring
 
+fix(snack service): 
+  * fix - the snack emits event down the pipe when its duration expires and doesn't block global error handling pipe 
+
+refactor(logout): to ngrx
+  * logout state mngt and functionality migrated to ngrx pattern
+  * routes names and indexDB key refactored to enums and named consts
+  * login reducer fix - error is reset to null
+
+refactor(auth api and facade services)
+  * refactored in order to remove valnerability of managing actions tokens on frontend. 
+  * as of now backend manages and stores the actions tokens
+  * updated interfaces according to the new api contracts
+
+refactor(layout): logout and loading state
+  * refactored according to logout feature migrating to ngrx pattern
+  * disabling ui based on isLoading ngrx state selector
+
+refactor(register form): separation of email resend
+  * register component decomposition. email confirmation resend feature has been segregated to a separate component
+
+07/12/26
+style(snack bar):leading white spaces fix
+
+refactor(snack messages): effects snack messages text moved to the separate object
+
+refactor(email confirm feat): ngrx
+refactor(email confirm feat): refactored to ngrx state management. template and styles are updated accordingly
+
+refactor(email resend): state is based around ngrx feature error property. error is affected by login effect and signup effect as well.
+error existance inside state for this feature is main trigger to allow user to resend conf email
+
+refactor(password restore feat): ngrx
+  * password restore feature has been migrated to ngrx state management. 
+  * async validation. every action dispatched from the component awaits async validations complete and dispatch action only if as the result the form is valid. additional stream introduced to prevent cases when blur event is triggered only after submit click and async validation hasn't been completed
+  * fix(route params)  - url params retrieving fixed
 TODO:
 Enforce Encapsulation Pattern for core service. first of all for jwt service 
 fix role guard and verify it against Vertical Slices structure 
