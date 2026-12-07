@@ -1,15 +1,13 @@
-import { Component, inject, input } from "@angular/core";
+import { Component, effect, inject } from "@angular/core";
 import { NonNullableFormBuilder, Validators } from "@angular/forms";
 import { ReactiveFormsModule } from '@angular/forms';
 import { MatIconModule} from '@angular/material/icon';
 import { MatInputModule } from "@angular/material/input";
 import { MatButtonModule } from "@angular/material/button";
-import { catchError, throwError,} from "rxjs";
 import { AuthValidatorService } from "../../data-access/auth-validator.service";
-import { SnacksService } from "../../../../shared/snacks.service";
-import { AuthService } from "../../data-access/auth.service";
 import { Store } from "@ngrx/store";
-import { coreFeature } from "@core/ngrx/core.reducer";
+import { emailResendFeature, signUpFeature } from "../../ngrx/auth.reducer";
+import { authActions } from "../../ngrx/auth.actions";
 @Component ( {
     selector: 'app-email-resend',
     templateUrl: './email-resend.component.html',
@@ -18,25 +16,35 @@ import { coreFeature } from "@core/ngrx/core.reducer";
 })
 export class AppEmailResendComponent {
   private store = inject(Store)
-  private authService = inject(AuthService)
   private fb = inject(NonNullableFormBuilder)
   private authValidatorService = inject(AuthValidatorService)
-  private snacksService = inject(SnacksService)
-  public userId = input.required <string> ()
+  public userId:string = ''
+  public currentEmail:string = ''
   public resendForm  =this.fb.group ({
     email: ['', {
       updateOn:'blur',
       validators:[Validators.email, Validators.required],
-      asyncValidators:[this.authValidatorService.validateEmail()]
     }]
   }) 
-  public isLoading = this.store.selectSignal(coreFeature.selectIsLoading)
+  public isLoading = this.store.selectSignal(emailResendFeature.selectIsLoading)
+  public emailConfirmError = this.store.selectSignal(emailResendFeature.selectError)
+  public signUpError = this.store.selectSignal(signUpFeature.selectError)
+  constructor() {
+    effect(()=> {
+      if (this.emailConfirmError()) {
+        const error = this.emailConfirmError()?.errorResponse.appstack
+        if (!!error?._id && !!error?.email) {
+          this.userId = error._id
+          this.currentEmail = error.email
+          this.email?.clearAsyncValidators();
+          this.email?.addAsyncValidators(this.authValidatorService.validateEmail(this.currentEmail));
+        }
+      }
+    })
+  }
   resendEmail(){
-    const msgSentEmail ='Email has been sent to confirm your email address.\n Please active your account by using a link in the message sent to you'
-    if (this.email?.value) {
-      this.authService.reSendEmailConfirmation({_id:this.userId(),email:this.email?.value})
-      .pipe(catchError(err => throwError(() => err)))
-      .subscribe(() => this.snacksService.openSnack(msgSentEmail,'Okay','success-snackBar'));
+    if (this.email?.value && this.userId) {
+      this.store.dispatch(authActions.emailConfimaitonResend({_id:this.userId, email: this.email.value}))
     }
   }
   get email() {return this.resendForm.get('email') }
