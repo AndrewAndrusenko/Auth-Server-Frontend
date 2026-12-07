@@ -47,22 +47,23 @@ html, body { height: 100%; }
   color: unset !important;
   background-color: unset !important;
 }
+.success-snackBar,
 .error-snackBar {
-  background-color: glob.$base---warning--accent !important;
-  color: glob.$base---light !important;
-  white-space: pre-wrap;
   max-width: 96vw !important;
   font-family: Onest !important;
   border-radius: glob.$corner-radius--m !important;
+  .mat-mdc-snack-bar-label {
+    white-space: pre-line !important;
+    font-family: inherit !important;
+  }
+}
+.error-snackBar {
+  background-color: glob.$base---warning--accent !important;
+  color: glob.$base---light !important;
 }
 .success-snackBar {
   background-color:  glob.$base---primary !important;
   color: glob.$base---light !important;
-  white-space: pre-wrap;
-  max-width: 96vw !important;
-  font-family: Onest !important;
-  border-radius: glob.$corner-radius--m !important;
-
 }
 
 .common-action-button {
