@@ -25,7 +25,7 @@ export class SnacksService {
       panelClass: [panelClass],
       horizontalPosition: 'center',
       verticalPosition: verticalPosition,
-      duration: panelClass === 'success-snackBar' ? duration : 10000,
+      duration: panelClass === 'success-snackBar' ? duration : 60000,
     });
   }
   openSnackObserve(
