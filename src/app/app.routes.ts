@@ -1,11 +1,22 @@
 import { Routes } from '@angular/router';
 import { roleGuard } from '@core/guards/access-roles.guard';
 import { LayoutComponent } from '@core/layout/layout.component';
+import { provideState } from '@ngrx/store';
+import * as authEffects from './features/auth/ngrx/auth.effects'
+import { provideEffects } from '@ngrx/effects';
+import { emailConfirmFeature, emailResendFeature, passwordResetFeature, signUpFeature } from './features/auth/ngrx/auth.reducer';
 
 export const appRoutes: Routes = [
   {
     path:'register',
-    loadChildren: ()=>import('./features/auth/auth.routes').then(m=>m.registerRoutes) //Lazy loading
+    loadChildren: ()=>import('./features/auth/auth.routes').then(m=>m.registerRoutes), //Lazy loading,
+    providers:[
+      provideState(signUpFeature),
+      provideState(emailResendFeature),
+      provideState(emailConfirmFeature),
+      provideState(passwordResetFeature),
+      provideEffects(authEffects)
+    ]
   },
   {
     path:'',

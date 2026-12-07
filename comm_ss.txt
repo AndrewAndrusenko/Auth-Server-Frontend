@@ -273,6 +273,17 @@ refactor(password restore feat): ngrx
   * password restore feature has been migrated to ngrx state management. 
   * async validation. every action dispatched from the component awaits async validations complete and dispatch action only if as the result the form is valid. additional stream introduced to prevent cases when blur event is triggered only after submit click and async validation hasn't been completed
   * fix(route params)  - url params retrieving fixed
+
+refactor(auth api service): interfaces
+  * interfaces have been updated according to the api contracts
+
+refactor(register component): sign up feature
+  * sign up feature migrated to ngrx state management
+  * general register component refactor
+
+refactor (auth ngrx): actions, features, effects
+  * auth feature migrating to ngrx => created relevant actions groups, features and effects
+  * auth service => stripped of its methods. most of logic has been migrated to the effects
 TODO:
 Enforce Encapsulation Pattern for core service. first of all for jwt service 
 fix role guard and verify it against Vertical Slices structure 
