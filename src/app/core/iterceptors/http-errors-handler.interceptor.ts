@@ -40,7 +40,7 @@ export const httpErrorsHandlerInterceptor: HttpInterceptorFn = (
     } else {
       console.log('intercept: unrecognized error code: ', error);
       snacksService.openSnack(
-        `Error: ${error?.errorResponse.message}`,
+        error?.errorResponse.message,
         'Okay',
         'error-snackBar',
       );
