@@ -12,18 +12,18 @@ import { IServerError } from '@core/models/errors-model';
 export class AuthApiService {
   private configService = inject(ConfigService)
   private http = inject(HttpClient);
-  setUser (user:IUser & {link:string}):Observable<InsertOneResult|MongoServerError> {
+  setUser (user:Pick<IUser,'userId'|'email'|'password'|'role'> & {link:string}):Observable<InsertOneResult<IUser>|IServerError> {
     return this.http.post<InsertOneResult>(this.configService.config?.REST_ENDPOINT+'users/signup',user)
   }
-  resendEmailConfirmation (user: Pick<IUser,'_id'|'email'> & {link:string}):Observable<InsertOneResult|IServerError> {
-    return this.http.post<InsertOneResult>(this.configService.config?.REST_ENDPOINT+'users/resend',user)
+  resendEmailConfirmation (user: Pick<IUser,'_id'|'email'> & {link:string}):Observable<Pick<IUser,'_id'|'email'>|IServerError> {
+    return this.http.post<Pick<IUser,'_id'|'email'>>(this.configService.config?.REST_ENDPOINT+'users/resend',user)
   }
 
-  preparePasswordReset (email:string):Observable<Partial<IUser>|IServerError> {
-    return this.http.post<IUser>(this.configService.config?.REST_ENDPOINT+'users/init_set_new_password',{email:email})
+  preparePasswordReset (data:{email:string, link:string}):Observable<Partial<IUser>|IServerError> {
+    return this.http.post<IUser>(this.configService.config?.REST_ENDPOINT+'users/init_set_new_password',data)
   };
-  setResetPasswordExecute (id:string,passwordToken:string,password:string):Observable<IUser|MongoServerError> {
-    return this.http.post<IUser>(this.configService.config?.REST_ENDPOINT+'users/set_new_password',{id:id,token:passwordToken,password:password})
+  setResetPasswordExecute (data: {id:string, password:string}):Observable<IUser|MongoServerError> {
+    return this.http.post<IUser>(this.configService.config?.REST_ENDPOINT+'users/set_new_password',data)
   }
 
   checkUser (userId:string):Observable<boolean> {
