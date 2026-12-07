@@ -10,24 +10,5 @@
 }
 .common-action-button {
   min-height: 4vh !important;
-}
-.registerResultMessage {
-  margin-left: 2vw;
-  @include mobile {
-    margin-top: 70vh !important;
-
-  }
-  &__text {
-    margin-top: 2vh;
-    font-weight: 700;
-    font-size: medium;
-    color: var(--color-text-success);
-    @include mobile {
-      font-weight: 500;
-      }
-    }
-    &__text.error {
-      margin-left: 2vw;
-      color: var(--color-text-error);
-    }
+  margin-left: 20px !important;
 }

@@ -1,13 +1,12 @@
-import { Component, DestroyRef, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CommonModule } from '@angular/common';
-import { catchError, EMPTY } from 'rxjs';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SnacksService } from '@shared/snacks.service';
-import { TResultType, IConfirmMail } from '../../models/auth.model';
-import { AuthApiService } from '../../data-access/auth-api.service';
+import { Store } from '@ngrx/store';
+import { authActions } from '../../ngrx/auth.actions';
+import { emailConfirmFeature } from '../../ngrx/auth.reducer';
 @Component({
   selector: 'app-email-confirm',
   imports: [MatButtonModule, CommonModule, MatProgressBarModule, RouterLink],
@@ -15,14 +14,11 @@ import { AuthApiService } from '../../data-access/auth-api.service';
   styleUrl: './email-confirm.component.scss',
 })
 export class EmailConfirmComponent {
-  public result: TResultType = 'null';
-  public processState: 'Email confirmation..' | null = null;
+  private store = inject(Store);
   private route = inject(ActivatedRoute);
-  private authApiService = inject(AuthApiService);
   private snacksService = inject(SnacksService);
-  private destroyRef = inject(DestroyRef);
+  public isLoading = this.store.selectSignal(emailConfirmFeature.selectIsLoading);
   ngOnInit(): void {
-    this.processState = 'Email confirmation..';
     const id = this.route.snapshot.paramMap.get('id') || this.route.snapshot.queryParamMap.get('id') || '';
     const token = this.route.snapshot.paramMap.get('token') || this.route.snapshot.queryParamMap.get('token') || '';
     if (!id || !token ) {
@@ -33,19 +29,6 @@ export class EmailConfirmComponent {
       );
       return;
     }
-    const confirmData: IConfirmMail = { id: id, token: token };
-    this.authApiService
-      .confirmEmail(confirmData)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-        catchError((err) => {
-          this.processState = null;
-          return EMPTY;
-        }),
-      )
-      .subscribe((res) => {
-        this.processState = null;
-        this.result = res ? 'success' : 'error';
-      });
+    this.store.dispatch(authActions.emailConfim({id:id, token: token}))
   }
 }
