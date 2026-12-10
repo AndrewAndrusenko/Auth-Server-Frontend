@@ -10,10 +10,11 @@ export type TTablesNames = 'tokenData'|'userData'
 @Injectable({
   providedIn: 'root'
 })
-export class AdminDataService {
+export class AdminDataAPIService {
     private configService = inject(ConfigService)
     private http = inject(HttpClient)
     private userCoreAPIService = inject(UserCoreAPIService)
+
   reloadTable(table:TTablesNames):Observable<TRefreshTokenTable[]|IUser[]> {
     switch (table) {
       case 'tokenData': return this.getAdminPage()
@@ -25,6 +26,7 @@ export class AdminDataService {
     .pipe(catchError(err => throwError(() => err)))
   }
   adminUpdateUser(data:IUser):Observable<UpdateResult | MongoServerError> {
+    
     return this.userCoreAPIService.updateUser(data)
   }
   deleteUser(userId:string):Observable<DeleteResult> {
