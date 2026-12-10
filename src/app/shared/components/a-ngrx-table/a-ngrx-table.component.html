@@ -1,36 +1,41 @@
-<mat-form-field  class = "filter-field"  title="Filter All columns">
-  <mat-label>Type to search...</mat-label>
-  <input matInput  matTooltip="Use context menu to add filter"  [formControl]="filterControl" />
-  <button matSuffix  mat-icon-button (click)="filterControl.patchValue('')" >
-    <mat-icon>close</mat-icon>
+<fieldset [disabled]="ngLoadingSignal()()" 
+  style="border: none; padding: 0;margin: 0;"
+  [style.opacity]="ngLoadingSignal()()? 0.7 : 1"
+>
+  <mat-form-field  class = "filter-field"  title="Filter All columns">
+    <mat-label>Type to search...</mat-label>
+    <input matInput  matTooltip="Use context menu to add filter"  [formControl]="filterControl" />
+    <button matSuffix  mat-icon-button (click)="filterControl.patchValue('')" >
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-form-field>
+  <button  mat-raised-button title="Export To Excel"
+    class="common-action-button desktop"
+    (click)="exportToExcel()">
+    Save as XLS
+    <mat-icon matSuffix >save_alt</mat-icon>
   </button>
-</mat-form-field>
-<button  mat-raised-button title="Export To Excel"
-  class="common-action-button desktop"
-  (click)="exportToExcel()">
-  Save as XLS
-  <mat-icon matSuffix >save_alt</mat-icon>
-</button>
-<button mat-raised-button title="Reload Table"
-  class="common-action-button reload-button"
-  (click)="reloadTable()">
-  <span class="reload-button_label">
-    Reload
-  </span>
-  <mat-icon matSuffix >refresh</mat-icon>
-</button>
-@if (actionsForTable().includes('Create')) {
-  <button  mat-raised-button matTooltip="Create"
-    class="common-action-button"
-    (click)="initAction('Create',null)"
-    [disabled]="disabledControlElements">
-    Create item
-    <mat-icon matSuffix >add_circle</mat-icon>
+  <button mat-raised-button title="Reload Table"
+    class="common-action-button reload-button"
+    (click)="reloadTable()">
+    <span class="reload-button_label">
+      Reload
+    </span>
+    <mat-icon matSuffix >refresh</mat-icon>
   </button>
-}
-
+  @if (actionsForTable().includes('Create')) {
+    <button  mat-raised-button matTooltip="Create"
+      class="common-action-button"
+      (click)="initAction('Create',null)"
+      [disabled]="disabledControlElements">
+      Create item
+      <mat-icon matSuffix >add_circle</mat-icon>
+    </button>
+  }
+</fieldset>
 <div class="table-container">
-  <table  mat-table [dataSource]="dataSource" multiTemplateDataRows matSort     >
+
+  <table  mat-table [dataSource]="dataSource" multiTemplateDataRows matSort [trackBy]="trackByID"    >
     @for (column of columnsToDisplay; track column; let i = $index) {
       <ng-container matColumnDef="{{column}}" justify="right"  >
         <th mat-header-cell *matHeaderCellDef mat-sort-header> {{columnsHeaderToDisplay[i]}}</th>
@@ -66,6 +71,7 @@
                   @if (!disabledControlElements) {
                     @if (actionsForTable().includes('Edit')) {
                       <button mat-icon-button matTooltip="Edit"
+                        [disabled]="ngLoadingSignal()()"
                         class="desktop-buttons"
                         (click)="initAction('Edit',element)">
                         <mat-icon>edit</mat-icon>
@@ -73,6 +79,7 @@
                     }
                     @if (actionsForTable().includes('Create_Example')) {
                       <button mat-icon-button matTooltip="Copy"
+                        [disabled]="ngLoadingSignal()()"
                         class="desktop-buttons"
                         (click)="initAction('Create_Example',element)">
                         <mat-icon>file_copy</mat-icon>
@@ -80,6 +87,7 @@
                     }
                     @if (actionsForTable().includes('Delete')) {
                       <button  mat-icon-button matTooltip="Delete"
+                        [disabled]="ngLoadingSignal()()"
                         class="desktop-buttons"
                         (click)="initAction('Delete',element)">
                         <mat-icon>delete</mat-icon>
@@ -91,7 +99,7 @@
             }
           </span>
           <ng-template #instrumentcontextmenu>
-            <div class="menu-context mat-elevation-z4" cdkMenu  >
+            <div class="menu-context mat-elevation-z4" cdkMenu   >
               <button cdkMenuItem
                 class="menu-context-item"
                 (click)="updateFilter(element[column])">
@@ -101,6 +109,7 @@
               @if (!disabledControlElements) {
                 @if (actionsForTable().includes('Edit')) {
                   <button cdkMenuItem
+                    [disabled]="ngLoadingSignal()()"
                     class="menu-context-item"
                     (click)="initAction('Edit',element)">
                     <mat-icon class="menu-context-item-icon" matPrefix>edit</mat-icon>
@@ -110,6 +119,7 @@
                 @if (actionsForTable().includes('Create_Example')) {
                   <button cdkMenuItem
                     class="menu-context-item"
+                    [disabled]="ngLoadingSignal()()"
                     (click)="initAction('Create_Example',element)">
                     <mat-icon class="menu-context-item-icon" matPrefix>file_copy</mat-icon>
                     Copy
@@ -117,6 +127,7 @@
                 }
                 @if (actionsForTable().includes('Delete')) {
                   <button cdkMenuItem
+                    [disabled]="ngLoadingSignal()()"
                     class="menu-context-item"
                     (click)="initAction('Delete',element)">
                     <mat-icon class="menu-context-item-icon" matPrefix>delete</mat-icon>
