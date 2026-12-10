@@ -284,10 +284,25 @@ refactor(register component): sign up feature
 refactor (auth ngrx): actions, features, effects
   * auth feature migrating to ngrx => created relevant actions groups, features and effects
   * auth service => stripped of its methods. most of logic has been migrated to the effects
+
+refactor(table component)
+  * universal table component has been migrated to ngrx state management architecture
+  * table local state management (after update, delete, create) moved to ngrx via ngrx entity and adapter. all local methods have been removed
+  * added ui disabling based on state prop
+  * table reload refactored to store action dispatch
+  * added trackby function for rendering optimization 
+rename & code cleanup
+  * renamed admin service and deleted unused types & interfaces
+
+refactor(admin dashboard) to ngrx
+  * admin dashboard migration to ngrx state management. actions, features, effects have been implemented 
+
+refactor(admin dashboard) to ngrx 2
+  * UsersJWT_TableComponent & UsersTableComponent have been migrated to ngrx state management. 
+  * The components refactored to dumb ones by transferring to dispatch ngrx actions instead of implementing rxjs pipes
+  * The components refactored to use new universal ngrx oriented table component
+  * fix actions bindings
+  * root refactored to lazy load necessary ngrx features and effects
+  
 TODO:
 Enforce Encapsulation Pattern for core service. first of all for jwt service 
-fix role guard and verify it against Vertical Slices structure 
-verify token via backend before landing user on the app list
-refactor 
-    importProvidersFrom(NgxIndexedDBModule.forRoot(IndexDBConfig)),
-    provideZoneChangeDetection({ eventCoalescing: true })
