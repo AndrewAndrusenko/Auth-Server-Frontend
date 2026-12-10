@@ -1,9 +1,14 @@
-  <app-a-table
-    class="custom-table"
-    [tableName]="'tokenData'"
-    [data]="adminData | async"
-    [actionsForTable]="actionsForTable"
-    [columnsWithHeaders]="tableHeaders"
-    [reloadServiceToken]="'adminDataService'"
-    [deleteConfirmMsg]="'Delete token for user'"
-  ></app-a-table>
+<app-a-ngrx-table
+  class="custom-table"
+  [ngReloadAction] = reloadAction
+  [ngDataSignal] =  dataSignal
+  [ngLoadingSignal] =  loadingSignal
+  [trackByID] =  trackById
+
+  [tableName]="'tokenData'"
+  [actionsForTable]="actionsForTable"
+  [columnsWithHeaders]="tableHeaders"
+  [deleteConfirmMsg]="'Delete token for user'"
+
+  (actionInitiated)="actionExecute($event)"
+></app-a-ngrx-table>
