@@ -303,6 +303,11 @@ refactor(admin dashboard) to ngrx 2
   * The components refactored to use new universal ngrx oriented table component
   * fix actions bindings
   * root refactored to lazy load necessary ngrx features and effects
-  
+
+refactor(admin dashboard) to ngrx user form
+  * UserEditFormComponent has been migrated to ngrx state management
+  * The component refactored to dumb one by transferring to dispatch ngrx actions instead of implementing rxjs pipes
+  * Implemented UI blocking during async actions execution
+UserEditFormComponent
 TODO:
 Enforce Encapsulation Pattern for core service. first of all for jwt service 

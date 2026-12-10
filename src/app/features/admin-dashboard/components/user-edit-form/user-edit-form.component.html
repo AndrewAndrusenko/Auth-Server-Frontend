@@ -1,4 +1,5 @@
 <p mat-dialog-title class="drap_block" cdkDrag cdkDragRootElement=".cdk-overlay-pane" cdkDragHandle> User Profile Data </p>
+<fieldset [disabled]="isLoading()" style="border: none; padding: 0; margin: 0;">
 <div class="form__container">
   <div class="form__container__fields_block">
     <form [formGroup]="formUser">
@@ -55,7 +56,8 @@
     <button  matTooltip="Cancel"
       cdkFocusInitial
       class="button-icon secondary-button size-xxl"
-      (click)="cancelAction()"
+      (click)="formUserRef.close()"
     >Cancel</button>
   </div>
 </div>
+</fieldset>

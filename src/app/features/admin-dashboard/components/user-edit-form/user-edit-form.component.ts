@@ -1,16 +1,16 @@
-import { Component, effect, inject, output, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators} from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSelectModule } from '@angular/material/select';
-import { AdminDataService } from '../../data-access/admin-data.service';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { TFormAction } from '../../../../shared/shared-models';
 import { CdkDrag, CdkDragHandle } from '@angular/cdk/drag-drop';
-import { catchError, EMPTY } from 'rxjs';
-import { MAT_DIALOG_DATA } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { IUser } from '@core/models/user.models';
+import { Store } from '@ngrx/store';
+import { adminActions } from '../../ngrx/admin.actions';
+import { usersDataFeature } from '../../ngrx/admin.reducer';
 @Component({
   selector: 'app-user-edit-form',
   imports: [
@@ -28,12 +28,17 @@ import { IUser } from '@core/models/user.models';
   styleUrl: './user-edit-form.component.scss',
 })
 export class UserEditFormComponent {
-  public userData = signal<IUser>(inject<IUser>(MAT_DIALOG_DATA));
-  public formAction = output<{ action: TFormAction; data?: IUser }>();
-  public formUser: FormGroup;
-  public roles: string[] = ['user', 'admin'];
+  private store = inject(Store)
   private builder = inject(FormBuilder);
-  private adminDataService = inject(AdminDataService);
+
+  public userData = signal<IUser>(inject<IUser>(MAT_DIALOG_DATA));
+  public isLoading = this.store.selectSignal(usersDataFeature.selectIsLoading)
+  public isSuccess = this.store.selectSignal(usersDataFeature.selectLastSuccessAction);
+
+  public formUser: FormGroup;
+  public formUserRef = inject(MatDialogRef<UserEditFormComponent>);
+  public roles: string[] = ['user', 'admin'];
+  
   constructor() {
     this.formUser = this.builder.nonNullable.group({
       _id: [null],
@@ -44,27 +49,13 @@ export class UserEditFormComponent {
       token: [null],
       passwordToken: [null],
     });
-    effect(() => {
-      const user = this.userData();
-      user ? this.formUser.patchValue(user) : null;
-    });
+    effect(() => this.userData() ? this.formUser.patchValue(this.userData()) : null);
+    effect(() => this.isSuccess() ? this.formUserRef.close() : null);
   }
   sumbitForm() {
-    this.adminDataService
-      .adminUpdateUser(this.formUser.value)
-      .pipe(
-        catchError((err) => {
-          this.formAction.emit({ action: 'Error' });
-          return EMPTY;
-        }),
-      )
-      .subscribe(() =>
-        this.formAction.emit({ action: 'Edited', data: this.formUser.value }),
-      );
+    this.store.dispatch(adminActions.userUpdate(this.formUser.value))
   }
-  cancelAction() {
-    this.formAction.emit({ action: 'Canceled' });
-  }
+
   get userId() {
     return this.formUser.get('userId');
   }
